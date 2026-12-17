@@ -1,12 +1,13 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 import sqlite3
+import os
 from pathlib import Path
 from datetime import datetime
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "food_ordering.db"
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder=str(BASE_DIR / "templates"))
 app.secret_key = "classroom-demo-secret-key"  # Change this for real deployments.
 
 def get_db():
@@ -73,6 +74,8 @@ def init_db():
                     (3, "Sprout Salad", "Healthy sprouts and vegetables", 80)
                 ]
             )
+
+init_db()
 
 @app.context_processor
 def inject_cart_count():
@@ -252,5 +255,4 @@ def logout():
     return redirect(url_for("home"))
 
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True, port=5000)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
